@@ -13,6 +13,8 @@ import java.util.concurrent.*;
  *   <li>Queue full, but fewer than MAX (4) workers? -> create an EXTRA worker for the task.</li>
  *   <li>Queue full AND max workers reached? -> REJECT the task (AbortPolicy throws
  *       RejectedExecutionException).</li>
+ *
+ *
  * </ol>
  * The surprise for most people: extra workers are created only when the queue is FULL,
  * not as soon as the core workers are busy.
@@ -70,23 +72,23 @@ public class OrderMain {
         //
         // execute() never waits for a task to finish. It either hands the task over
         // (to a new worker or the queue) and returns at once, or throws if rejected.
-       for(int orderId = 101; orderId <=110; orderId++){
+   for(int orderId = 101; orderId <=110; orderId++){
 
-           try {
-               executor.execute(new OrderTask(orderId));
-               // "submitted" = accepted by the pool. It does NOT mean it has started
-               // running: orders 103-105 are only sitting in the queue at this point.
-               System.out.println("Order " + orderId + " submitted successfully");
+       try {
+           executor.execute(new OrderTask(orderId));
+           // "submitted" = accepted by the pool. It does NOT mean it has started
+           // running: orders 103-105 are only sitting in the queue at this point.
+           System.out.println("Order " + orderId + " submitted successfully");
 
-           } catch (RejectedExecutionException e) {
-               // AbortPolicy: 4 workers busy + queue holding 3 = no room left.
-               // Catching it here keeps main alive, so we can report the rejection and
-               // continue with the remaining orders instead of crashing.
-               // In a real system you might retry, save the order for later, or return
-               // "server busy, try again" to the customer.
-               System.out.println("Order " + orderId + " rejected!");
+       } catch (RejectedExecutionException e) {
+           // AbortPolicy: 4 workers busy + queue holding 3 = no room left.
+           // Catching it here keeps main alive, so we can report the rejection and
+           // continue with the remaining orders instead of crashing.
+           // In a real system you might retry, save the order for later, or return
+           // "server busy, try again" to the customer.
+           System.out.println("Order " + orderId + " rejected!");
 
-           }
+       }
 
 
 
